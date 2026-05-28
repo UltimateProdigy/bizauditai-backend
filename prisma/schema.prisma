@@ -1,0 +1,41 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  name      String?
+  receipts  Receipt[]
+  createdAt DateTime  @default(now())
+}
+
+model Receipt {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  merchantName    String
+  date            DateTime @default(now())
+  statedTotal     Float
+  calculatedTotal Float
+  auditPassed     Boolean
+  auditNotes      String?
+  imageUrl        String?
+  items           Item[]
+  createdAt       DateTime @default(now())
+}
+
+model Item {
+  id         String  @id @default(uuid())
+  receiptId  String
+  receipt    Receipt @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  name       String
+  quantity   Int
+  unitPrice  Float
+  totalPrice Float
+}
